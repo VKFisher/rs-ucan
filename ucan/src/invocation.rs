@@ -96,6 +96,11 @@ impl<D: Did> Invocation<D> {
         &self.0 .1.payload.nonce
     }
 
+    /// Getter for the inner payload.
+    pub const fn payload(&self) -> &InvocationPayload<D> {
+        &self.0 .1.payload
+    }
+
     // FIXME delegation store trait
     // pub fn check(&self, proof_store: BTreeMap<Cid, Verified<Delegation<D>>> -> Result<(), ()> {
     //     self.try_verify(self.codec(), self.verifier(), self.signature(), self.payload())?;
@@ -107,6 +112,19 @@ impl<D: Did> Invocation<D> {
     //     }
     //     todo!("FIXME")
     // }
+}
+
+impl Invocation<crate::did::Ed25519Did> {
+    /// Verify the invocation's signature against the issuer's public key.
+    pub fn verify(
+        &self,
+    ) -> Result<(), varsig::verify::VerificationError<serde_ipld_dagcbor::error::CodecError>>
+    {
+        self.0
+            .1
+            .header
+            .try_verify(&self.issuer().0, &self.0 .1.payload, &self.0 .0)
+    }
 }
 
 impl<D: Did> Debug for Invocation<D> {

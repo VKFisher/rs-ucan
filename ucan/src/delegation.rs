@@ -96,6 +96,20 @@ impl<D: Did> Delegation<D> {
     pub fn to_cid(&self) -> Cid {
         to_dagcbor_cid(&self)
     }
+
+}
+
+impl Delegation<crate::did::Ed25519Did> {
+    /// Verify the delegation's signature against the issuer's public key.
+    pub fn verify(
+        &self,
+    ) -> Result<(), varsig::verify::VerificationError<serde_ipld_dagcbor::error::CodecError>>
+    {
+        self.0
+            .1
+            .header
+            .try_verify(&self.issuer().0, &self.0 .1.payload, &self.0 .0)
+    }
 }
 
 impl<D: Did> Debug for Delegation<D> {
